@@ -1,0 +1,190 @@
+<!-- © 2026 MONO AI 影像工作室 @monoaistudio｜張詩彤 Mono 版權所有，未經授權不得複製、散布或商業使用 -->
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>幸運大轉盤｜MONO AI 影像工作室</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:linear-gradient(180deg,#fff7e8 0%,#ffe9d2 55%,#ffd9c2 100%);color:#3a2a1e;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:18px 14px 10px;overflow-x:hidden}
+  .lanterns{display:flex;gap:34px;font-size:30px;line-height:1}
+  .lanterns span{display:inline-block;animation:sway 2.6s ease-in-out infinite alternate;transform-origin:top center}
+  .lanterns span:nth-child(2){animation-delay:.5s}.lanterns span:nth-child(3){animation-delay:1s}
+  @keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+  h1{font-size:42px;font-weight:900;letter-spacing:2px;color:#c93b2e;text-shadow:2px 2px 0 #fff;margin-top:6px;text-align:center}
+  .sub{font-size:19px;font-weight:700;color:#7a5a3a;margin:4px 0 14px;text-align:center}
+  .wheel-wrap{position:relative;width:min(88vw,420px);aspect-ratio:1}
+  canvas#wheel{width:100%;height:100%;border-radius:50%;box-shadow:0 14px 34px rgba(160,80,20,.35),0 0 0 10px #fff,0 0 0 16px #e8a13c;display:block}
+  .pointer{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:20px solid transparent;border-right:20px solid transparent;border-top:34px solid #c93b2e;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25));z-index:3}
+  .hub{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:86px;height:86px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3d6,#f2b84b 70%);border:5px solid #fff;box-shadow:0 4px 14px rgba(160,80,20,.4);display:flex;align-items:center;justify-content:center;font-size:34px;z-index:2}
+  button#spin{margin-top:22px;font-size:28px;font-weight:900;letter-spacing:3px;color:#fff;background:linear-gradient(180deg,#e8543f,#c93b2e);border:none;border-radius:999px;padding:16px 58px;box-shadow:0 8px 0 #93271c,0 14px 24px rgba(180,50,30,.35);cursor:pointer;transition:transform .08s}
+  button#spin:active{transform:translateY(5px);box-shadow:0 3px 0 #93271c}
+  button#spin:disabled{opacity:.55;cursor:default}
+  .result{margin-top:18px;width:min(92vw,440px);background:#fff;border-radius:20px;padding:18px 20px;text-align:center;box-shadow:0 10px 26px rgba(160,80,20,.18);display:none}
+  .result.show{display:block;animation:pop .35s ease}
+  @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+  .result .win{font-size:30px;font-weight:900;color:#c93b2e}
+  .result .code{font-size:26px;font-weight:900;letter-spacing:3px;background:#fff3d6;border:2px dashed #e8a13c;border-radius:12px;padding:8px;margin:10px 0;color:#8a5a10}
+  .result p{font-size:17px;color:#7a5a3a;line-height:1.6}
+  .line-btn{display:inline-block;margin-top:12px;background:#06c755;color:#fff;font-size:20px;font-weight:900;text-decoration:none;border-radius:999px;padding:13px 34px;box-shadow:0 6px 16px rgba(6,199,85,.35)}
+  .note{margin-top:16px;font-size:15px;color:#9a7a55;text-align:center;line-height:1.7;max-width:440px}
+  .confetti{position:fixed;top:-12px;width:10px;height:16px;z-index:9;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+  footer{margin-top:auto;padding-top:22px;text-align:center;font-size:14px;color:#9a7a55;line-height:2}
+  footer a{color:#b06a2a;font-weight:700;text-decoration:none;margin:0 7px}
+</style>
+</head>
+<body>
+<div class="lanterns"><span>🏮</span><span>🏮</span><span>🏮</span></div>
+<h1>幸運大轉盤</h1>
+<div class="sub">轉一下，好運到你家 🎁</div>
+
+<div class="wheel-wrap">
+  <div class="pointer"></div>
+  <canvas id="wheel" width="840" height="840"></canvas>
+  <div class="hub">🍀</div>
+</div>
+
+<button id="spin">開始轉</button>
+
+<div class="result" id="result">
+  <div class="win" id="winText"></div>
+  <div class="code" id="codeText"></div>
+  <p>把這個畫面截圖，或記下兌換碼，<br>到店裡出示就能用。</p>
+  <a class="line-btn" href="https://line.me/R/ti/p/@194mwdfd" target="_blank" rel="noopener">加 LINE 領好康</a>
+</div>
+
+<p class="note">示範版：獎項和中獎機會都可以照店家需求調整，<br>正式版可設定每人每天轉一次。</p>
+
+<footer>
+  <div>MONO AI 影像工作室 製作</div>
+  <div>
+    <a href="https://line.me/R/ti/p/@194mwdfd" target="_blank" rel="noopener">LINE</a>·
+    <a href="https://www.instagram.com/mono.ai.studio.tw/" target="_blank" rel="noopener">IG</a>·
+    <a href="https://www.facebook.com/groups/1609824647295151/" target="_blank" rel="noopener">FB 社團</a>·
+    <a href="https://mono-ai-studio.netlify.app/" target="_blank" rel="noopener">官網</a>
+  </div>
+  <div>© MONO AI 影像工作室 @monoaistudio 版權所有</div>
+</footer>
+
+<script>
+/* ===== 商家設定區：換店家只改這裡 =====
+   label 獎項名稱 / weight 中獎機會（數字越大越常中） / color 顏色 */
+const PRIZES = [
+  {label:"免費滷蛋",   weight:18, color:"#f6c453"},
+  {label:"全單 9 折",  weight:16, color:"#fff3d6"},
+  {label:"免費飲料",   weight:14, color:"#7fc8a9"},
+  {label:"謝謝惠顧",   weight:20, color:"#f3e2c7"},
+  {label:"招牌小菜",   weight:10, color:"#f28b82"},
+  {label:"全單 8 折",  weight:6,  color:"#a8d8ea"},
+  {label:"買一送一",   weight:4,  color:"#e8543f"},
+  {label:"再轉一次",   weight:12, color:"#ffe0b2"},
+];
+const SHOP_CODE = "MONO"; /* 兌換碼開頭，換成店家代號 */
+
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+const N = PRIZES.length, SEG = Math.PI*2/N, R = 420;
+let angle = 0, spinning = false, audio = null;
+
+function draw(){
+  ctx.clearRect(0,0,840,840);
+  for(let i=0;i<N;i++){
+    const a0 = angle + i*SEG, a1 = a0 + SEG;
+    ctx.beginPath(); ctx.moveTo(R,R);
+    ctx.arc(R,R,R-6,a0,a1); ctx.closePath();
+    ctx.fillStyle = PRIZES[i].color; ctx.fill();
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 5; ctx.stroke();
+    ctx.save();
+    ctx.translate(R,R); ctx.rotate(a0 + SEG/2);
+    ctx.textAlign = "right";
+    ctx.fillStyle = (PRIZES[i].color==="#e8543f") ? "#ffffff" : "#5a3a1a";
+    ctx.font = "900 44px 'Noto Sans TC','PingFang TC',sans-serif";
+    ctx.fillText(PRIZES[i].label, R-36, 16);
+    ctx.restore();
+  }
+  /* 邊框小燈泡 */
+  for(let i=0;i<24;i++){
+    const a = angle + i*Math.PI/12;
+    ctx.beginPath();
+    ctx.arc(R+Math.cos(a)*(R-22), R+Math.sin(a)*(R-22), 9, 0, Math.PI*2);
+    ctx.fillStyle = i%2 ? "#fff8e1" : "#ffd54f"; ctx.fill();
+  }
+}
+draw();
+
+function pickPrize(){
+  const total = PRIZES.reduce((s,p)=>s+p.weight,0);
+  let r = Math.random()*total;
+  for(let i=0;i<N;i++){ r -= PRIZES[i].weight; if(r<=0) return i; }
+  return N-1;
+}
+function tick(){
+  try{
+    audio = audio || new (window.AudioContext||window.webkitAudioContext)();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = 880; o.type = "square";
+    g.gain.setValueAtTime(.05, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, audio.currentTime+.05);
+    o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime+.06);
+  }catch(e){}
+}
+function confetti(){
+  const colors = ["#e8543f","#f6c453","#7fc8a9","#a8d8ea","#f28b82"];
+  for(let i=0;i<60;i++){
+    const d = document.createElement("div");
+    d.className = "confetti";
+    d.style.left = Math.random()*100+"vw";
+    d.style.background = colors[i%colors.length];
+    d.style.animationDuration = (1.6+Math.random()*1.4)+"s";
+    d.style.animationDelay = (Math.random()*.4)+"s";
+    document.body.appendChild(d);
+    setTimeout(()=>d.remove(), 3600);
+  }
+}
+
+document.getElementById("spin").addEventListener("click", function(){
+  if(spinning) return;
+  spinning = true; this.disabled = true; this.textContent = "轉啊轉…";
+  document.getElementById("result").classList.remove("show");
+
+  const idx = pickPrize();
+  /* 指針在正上方（-90°）；讓中獎格中心停在指針下 */
+  const targetCenter = -Math.PI/2 - (idx*SEG + SEG/2);
+  const jitter = (Math.random()-.5) * SEG * .6;
+  const start = angle;
+  let end = targetCenter + jitter;
+  while(end < start + Math.PI*10) end += Math.PI*2; /* 至少轉 5 圈 */
+  const dur = 5200, t0 = performance.now();
+  let lastSeg = Math.floor(angle/SEG);
+
+  function frame(now){
+    const t = Math.min((now-t0)/dur, 1);
+    const ease = 1 - Math.pow(1-t, 4);
+    angle = start + (end-start)*ease;
+    draw();
+    const seg = Math.floor(angle/SEG);
+    if(seg !== lastSeg){ lastSeg = seg; tick(); }
+    if(t < 1){ requestAnimationFrame(frame); }
+    else{
+      spinning = false;
+      const btn = document.getElementById("spin");
+      btn.disabled = false; btn.textContent = "再轉一次";
+      const p = PRIZES[idx];
+      document.getElementById("winText").textContent =
+        p.label==="謝謝惠顧" ? "差一點點，明天再來 🍀" : "恭喜中獎：" + p.label + " 🎉";
+      const d = new Date();
+      const code = SHOP_CODE + "-" + String(d.getMonth()+1).padStart(2,"0") +
+        String(d.getDate()).padStart(2,"0") + "-" +
+        Math.random().toString(36).slice(2,6).toUpperCase();
+      document.getElementById("codeText").textContent = "兌換碼 " + code;
+      document.getElementById("result").classList.add("show");
+      if(p.label!=="謝謝惠顧") confetti();
+    }
+  }
+  requestAnimationFrame(frame);
+});
+</script>
+</body>
+</html>
